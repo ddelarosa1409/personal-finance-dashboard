@@ -1,0 +1,102 @@
+<div class="dashboard-container">
+  <header>
+    <h1>Dashboard Financiero</h1>
+    <p>Gestiona tus ingresos y gastos fácilmente</p>
+  </header>
+
+  <div class="summary-cards">
+    <div class="card balance">
+      <h3>Balance Total</h3>
+      <p class="amount">{{ transactionService.balance() | currency:'USD' }}</p>
+    </div>
+    <div class="card income">
+      <div class="icon-container">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="m17 5-5-3-5 3"/><path d="m5 19 5 3 5-3"/></svg>
+      </div>
+      <div>
+        <h3>Ingresos</h3>
+        <p class="amount positive">{{ transactionService.totalIncome() | currency:'USD' }}</p>
+      </div>
+    </div>
+    <div class="card expense">
+      <div class="icon-container">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="m17 19-5 3-5-3"/><path d="m5 5 5-3 5 3"/></svg>
+      </div>
+      <div>
+        <h3>Gastos</h3>
+        <p class="amount negative">{{ transactionService.totalExpense() | currency:'USD' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <!-- Formulario -->
+    <section class="form-section panel">
+      <h2>Añadir Transacción</h2>
+      <form (ngSubmit)="addTransaction()" #tForm="ngForm">
+        <div class="form-group type-toggle">
+          <label>
+            <input type="radio" name="type" [(ngModel)]="type" value="income" (change)="onTypeChange()">
+            <span class="btn-radio income-btn">Ingreso</span>
+          </label>
+          <label>
+            <input type="radio" name="type" [(ngModel)]="type" value="expense" (change)="onTypeChange()">
+            <span class="btn-radio expense-btn">Gasto</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Descripción</label>
+          <input type="text" id="description" name="description" [(ngModel)]="description" required placeholder="Ej. Compra de supermercado">
+        </div>
+
+        <div class="form-group">
+          <label for="amount">Monto</label>
+          <input type="number" id="amount" name="amount" [(ngModel)]="amount" required min="0.01" step="0.01" placeholder="Ej. 50.00">
+        </div>
+
+        <div class="form-group">
+          <label for="category">Categoría</label>
+          <select id="category" name="category" [(ngModel)]="category" required>
+            <option value="" disabled selected>Selecciona una categoría</option>
+            <option *ngFor="let cat of availableCategories" [value]="cat">{{ cat }}</option>
+          </select>
+        </div>
+
+        <button type="submit" [disabled]="!tForm.valid" class="submit-btn" [ngClass]="type">
+          Añadir {{ type === 'income' ? 'Ingreso' : 'Gasto' }}
+        </button>
+      </form>
+    </section>
+
+    <!-- Lista -->
+    <section class="list-section panel">
+      <h2>Transacciones Pasadas</h2>
+      
+      <div class="empty-state" *ngIf="transactionService.transactions().length === 0">
+        <p>No tienes transacciones registradas todavía. ¡Añade una ahora!</p>
+      </div>
+
+      <ul class="transaction-list" *ngIf="transactionService.transactions().length > 0">
+        <li *ngFor="let t of transactionService.transactions()">
+          <div class="t-icon" [ngClass]="t.type">
+            <span *ngIf="t.type === 'income'">+</span>
+            <span *ngIf="t.type === 'expense'">-</span>
+          </div>
+          <div class="t-details">
+            <span class="t-desc">{{ t.description }}</span>
+            <span class="t-meta">{{ t.category }} &bull; {{ t.date | date:'shortDate' }}</span>
+          </div>
+          <div class="t-amount">
+            <span [class]="t.type === 'income' ? 'positive' : 'negative'">
+              {{ t.type === 'income' ? '+' : '-' }}{{ t.amount | currency:'USD' }}
+            </span>
+          </div>
+          <button type="button" class="delete-btn" (click)="transactionService.deleteTransaction(t.id)" aria-label="Eliminar">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+        </li>
+      </ul>
+    </section>
+  </div>
+</div>
